@@ -69,7 +69,7 @@ void detenerSonidosPartida() {
 // Actualizar los sonidos (cada frame)
 void actualizarSonidos() {
   // musica del menu
-  boolean enMenu = (estado == ESTADO_MENU || estado == ESTADO_CONTROLES || estado == ESTADO_OPCIONES || estado == ESTADO_ESTADISTICAS);
+  boolean enMenu = (estado == ESTADO_MENU || estado == ESTADO_CONTROLES || estado == ESTADO_OPCIONES || estado == ESTADO_ESTADISTICAS || estado == ESTADO_RANKING);
   boolean quiere = sonidoActivo && musicaActiva && enMenu;
   if (sMusica != null) {
     if (quiere && !musicaSonando) {

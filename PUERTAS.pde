@@ -22,6 +22,7 @@ final int ESTADO_JUEGO = 2;
 final int ESTADO_FINAL = 3;
 final int ESTADO_OPCIONES = 4;
 final int ESTADO_ESTADISTICAS = 5;
+final int ESTADO_RANKING = 6;
 int estado = ESTADO_MENU;
 
 // Menu
@@ -165,6 +166,8 @@ void draw() {
     dibujarOpciones();
   } else if (estado == ESTADO_ESTADISTICAS) {
     dibujarEstadisticas();
+  } else if (estado == ESTADO_RANKING) {
+    dibujarRanking();
   } else if (estado == ESTADO_FINAL) {
     dibujarFinal();
   } else {
@@ -197,6 +200,10 @@ void keyPressed() {
   }
   if (estado == ESTADO_ESTADISTICAS) {
     teclasEstadisticas(esc);
+    return;
+  }
+  if (estado == ESTADO_RANKING) {
+    teclasRanking(esc);
     return;
   }
   if (estado == ESTADO_OPCIONES) {

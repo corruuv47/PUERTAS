@@ -434,3 +434,119 @@ void dibujarEstadisticas() {
   textoPixelCentro("ENTER O ESC: VOLVER", ANCHO_JUEGO / 2, 640, 2, gris);
   lineasCRT();
 }
+
+// Ranking: las 5 partidas con mas oro
+int estadoRanking = ESTADISTICAS_CARGANDO;
+String errorRanking = "";
+String[] rankFecha = new String[0];
+int[] rankOro = new int[0];
+int[] rankHab = new int[0];
+int[] rankDuracion = new int[0];
+boolean[] rankVictoria = new boolean[0];
+
+// Pedir el ranking (corre en otro hilo)
+void cargarRanking() {
+  estadoRanking = ESTADISTICAS_CARGANDO;
+  Connection con = null;
+  try {
+    con = abrirConexion();
+    Statement st = con.createStatement();
+    ResultSet rs = st.executeQuery("SELECT Fecha, OroJuntado, HabAlcanzada, Duracion, Victoria FROM Partidas ORDER BY OroJuntado DESC, Fecha DESC LIMIT 5");
+    ArrayList<String> fechas = new ArrayList<String>();
+    ArrayList<Integer> oros = new ArrayList<Integer>();
+    ArrayList<Integer> habs = new ArrayList<Integer>();
+    ArrayList<Integer> duraciones = new ArrayList<Integer>();
+    ArrayList<Boolean> victorias = new ArrayList<Boolean>();
+    while (rs.next()) {
+      String f = rs.getString("Fecha");
+      fechas.add(f.substring(8, 10) + "/" + f.substring(5, 7) + "/" + f.substring(2, 4));
+      oros.add(rs.getInt("OroJuntado"));
+      habs.add(rs.getInt("HabAlcanzada"));
+      duraciones.add(rs.getInt("Duracion"));
+      victorias.add(rs.getBoolean("Victoria"));
+    }
+    rs.close();
+    st.close();
+    rankFecha = new String[fechas.size()];
+    rankOro = new int[fechas.size()];
+    rankHab = new int[fechas.size()];
+    rankDuracion = new int[fechas.size()];
+    rankVictoria = new boolean[fechas.size()];
+    for (int i = 0; i < fechas.size(); i++) {
+      rankFecha[i] = fechas.get(i);
+      rankOro[i] = oros.get(i);
+      rankHab[i] = habs.get(i);
+      rankDuracion[i] = duraciones.get(i);
+      rankVictoria[i] = victorias.get(i);
+    }
+    estadoRanking = ESTADISTICAS_LISTAS;
+  }
+  catch (Exception e) {
+    errorRanking = e.getMessage();
+    println(errorRanking);
+    estadoRanking = ESTADISTICAS_ERROR;
+  }
+  try {
+    if (con != null) con.close();
+  }
+  catch (Exception e2) {
+  }
+}
+
+// Abrir la pantalla de ranking
+void abrirRanking() {
+  estado = ESTADO_RANKING;
+  estadoRanking = ESTADISTICAS_CARGANDO;
+  thread("cargarRanking");
+}
+
+// Teclas del ranking
+void teclasRanking(boolean esc) {
+  if (esc || key == ENTER || key == RETURN || key == ' ') {
+    estado = ESTADO_MENU;
+  } else if ((key == 'r' || key == 'R') && estadoRanking == ESTADISTICAS_ERROR) {
+    estadoRanking = ESTADISTICAS_CARGANDO;
+    thread("cargarRanking");
+  }
+}
+
+// Pantalla de ranking
+void dibujarRanking() {
+  dibujarFondoRetro(false);
+  textoPixelSombra("RANKING", ANCHO_JUEGO / 2, 24, 9, color(255, 215, 0), color(90, 40, 5));
+  int dorado = color(255, 215, 0);
+  int crema = color(235, 225, 200);
+  int gris = color(154, 145, 133);
+
+  if (estadoRanking == ESTADISTICAS_CARGANDO) {
+    panelPixel(250, 240, 600, 160);
+    textoPixelCentro("CARGANDO...", ANCHO_JUEGO / 2, 310, 5, crema);
+  } else if (estadoRanking == ESTADISTICAS_ERROR) {
+    panelPixel(150, 210, 800, 260);
+    textoPixelCentro("SIN CONEXION CON LA BASE", ANCHO_JUEGO / 2, 250, 4, color(190, 80, 70));
+    textoPixelCentro("PRENDE MYSQL EN XAMPP", ANCHO_JUEGO / 2, 320, 3, crema);
+    textoPixelCentro("R: REINTENTAR", ANCHO_JUEGO / 2, 380, 3, dorado);
+  } else {
+    panelPixel(50, 120, 1000, 440);
+    textoPixel("TOP 5 PARTIDAS CON MAS ORO", 90, 140, 3, dorado);
+    textoPixel("FECHA", 140, 196, 2, gris);
+    textoPixelDerecha("ORO", 440, 196, 2, gris);
+    textoPixelDerecha("HAB", 580, 196, 2, gris);
+    textoPixelDerecha("TIEMPO", 720, 196, 2, gris);
+    textoPixel("RESULTADO", 780, 196, 2, gris);
+    for (int i = 0; i < rankFecha.length; i++) {
+      float fy = 232 + i * 60;
+      int c = (i == 0) ? dorado : crema;
+      textoPixel("" + (i + 1), 90, fy, 3, c);
+      textoPixel(rankFecha[i], 140, fy, 3, c);
+      textoPixelDerecha("" + rankOro[i], 440, fy, 3, c);
+      textoPixelDerecha("" + rankHab[i], 580, fy, 3, c);
+      textoPixelDerecha(nf(rankDuracion[i] / 60, 2) + ":" + nf(rankDuracion[i] % 60, 2), 720, fy, 3, c);
+      textoPixel(rankVictoria[i] ? "VICTORIA" : "DERROTA", 780, fy, 3, c);
+    }
+    if (rankFecha.length == 0) textoPixelCentro("TODAVIA NO HAY PARTIDAS", ANCHO_JUEGO / 2, 330, 3, gris);
+  }
+
+  textoPixelCentro("ENTER O ESC: VOLVER", ANCHO_JUEGO / 2, 640, 2, gris);
+  lineasCRT();
+}

@@ -1,4 +1,4 @@
-final int CANT_OPCIONES_MENU = 5;
+final int CANT_OPCIONES_MENU = 6;
 // Teclas del menu
 void teclasMenu() {
   if (keyCode == UP || key == 'w' || key == 'W') {
@@ -9,7 +9,8 @@ void teclasMenu() {
     if (opcionMenu == 0) empezarPartida();
     else if (opcionMenu == 1) estado = ESTADO_OPCIONES;
     else if (opcionMenu == 2) abrirEstadisticas();
-    else if (opcionMenu == 3) estado = ESTADO_CONTROLES;
+    else if (opcionMenu == 3) abrirRanking();
+    else if (opcionMenu == 4) estado = ESTADO_CONTROLES;
     else exit();
   }
 }
@@ -134,10 +135,10 @@ void dibujarMenu() {
   textoPixelSombra("PUERTAS", ANCHO_JUEGO / 2, 56, 16, color(255, 215, 0), color(90, 40, 5));
   textoPixelCentro("El peor juego de la historia", ANCHO_JUEGO / 2, 186, 3, color(255, 225, 150));
 
-  panelPixel(360, 232, 380, 340);
-  String[] ops = { "JUGAR", "OPCIONES", "ESTADISTICAS", "GUIA", "SALIR" };
+  panelPixel(360, 226, 380, 376);
+  String[] ops = { "JUGAR", "OPCIONES", "ESTADISTICAS", "RANKING", "GUIA", "SALIR" };
   for (int i = 0; i < CANT_OPCIONES_MENU; i++) {
-    opcionPixel(ops[i], ANCHO_JUEGO / 2, 268 + i * 58, 4, opcionMenu == i);
+    opcionPixel(ops[i], ANCHO_JUEGO / 2, 260 + i * 54, 4, opcionMenu == i);
   }
 }
 
